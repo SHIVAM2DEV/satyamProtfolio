@@ -108,6 +108,14 @@ async function load() {
     carousel.addEventListener("focusout", start);
     start();
   });
+  const projectImages = (project) => (Array.isArray(project.image_urls) && project.image_urls.length ? project.image_urls : [project.image_url]).filter(Boolean);
+  $("projects").innerHTML = (d.projects || []).map((p, index) => { const images = projectImages(p); return `<article class="project projectPreview" data-project="${index}" tabindex="0" role="button" aria-label="Open ${esc(p.title)} project"><div class="projectPreviewImage">${images[0] ? `<img src="${esc(images[0])}" alt="${esc(p.title)}" loading="lazy">` : ""}<span class="projectOpen">View project &rarr;</span></div><div><p>${esc(p.category || "Selected work")}</p><h3>${esc(p.title)}</h3><small>${esc(p.description || "")}</small><span class="imageCount">${images.length} visual${images.length === 1 ? "" : "s"}</span></div></article>`; }).join("") || '<p class="muted">Selected projects will be added soon.</p>';
+  const openProject = (index) => { const p = d.projects[index], images = projectImages(p); $("showcaseCategory").textContent = p.category || "SELECTED WORK"; $("showcaseTitle").textContent = p.title; $("showcaseDescription").textContent = p.description || ""; $("showcaseGallery").innerHTML = images.map((url, i) => `<figure class="showcaseImage ${i % 5 === 0 ? "wide" : ""}"><img src="${esc(url)}" alt="${esc(p.title)} - visual ${i + 1}"><figcaption>${String(i + 1).padStart(2, "0")}</figcaption></figure>`).join(""); $("projectShowcase").hidden = false; document.body.classList.add("showcaseOpen"); $("closeShowcase").focus(); };
+  document.querySelectorAll(".projectPreview").forEach((card) => { card.onclick = () => openProject(card.dataset.project); card.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProject(card.dataset.project); } }; });
+  const closeShowcase = () => { $("projectShowcase").hidden = true; document.body.classList.remove("showcaseOpen"); };
+  $("closeShowcase").onclick = closeShowcase;
+  $("projectShowcase").onclick = (e) => { if (e.target === $("projectShowcase")) closeShowcase(); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("projectShowcase").hidden) closeShowcase(); });
   $("serviceList").innerHTML = (d.services || [])
     .map(
       (s, i) =>
