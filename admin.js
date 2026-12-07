@@ -73,6 +73,7 @@ async function refresh() {
   keys.forEach((k) => ($(k).value = d[k] || ""));
   $("services").value = (d.services || []).join("\n");
   $("skills").value = (d.skills || []).join("\n");
+  $("testimonials").value = (d.testimonials || []).map((t) => [t.name || "", t.role || "", t.quote || ""].join(" | ")).join("\n");
   const { data: rows, error: pe } = await db
     .from("portfolio_projects")
     .select("*")
@@ -128,6 +129,11 @@ $("saveContact").onclick = async () => {
   );
   if ($("resume_file").files[0])
     d.resume_url = await upload($("resume_file").files[0], "resume");
+  await saveData(d);
+};
+$("saveTestimonials").onclick = async () => {
+  const d = await currentData();
+  d.testimonials = $("testimonials").value.split("\n").map((line) => line.split("|").map((part) => part.trim())).filter((parts) => parts.length === 3 && parts.every(Boolean)).map(([name, role, quote]) => ({ name, role, quote }));
   await saveData(d);
 };
 async function upload(file, folder) {

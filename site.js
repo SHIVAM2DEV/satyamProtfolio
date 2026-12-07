@@ -125,6 +125,8 @@ async function load() {
   $("skillList").innerHTML = (d.skills || [])
     .map((s) => `<span>${esc(s)}</span>`)
     .join("");
+  const testimonials = d.testimonials?.length ? d.testimonials : [{ name: "Aarav Mehta", role: "Founder, Studio North", quote: "Satyam translated a rough idea into a brand that feels clear, distinctive, and completely ours." }, { name: "Riya Kapoor", role: "Marketing Lead, Nook", quote: "Thoughtful direction, sharp execution, and an effortless collaboration from the first brief to launch." }, { name: "Kabir Shah", role: "Co-founder, Folk", quote: "Every detail had purpose. The final work gave our launch the confidence it needed." }];
+  $("testimonialList").innerHTML = testimonials.map((t) => `<article class="testimonial"><p class="testimonialQuote">${esc(t.quote || "")}</p><div class="testimonialPerson"><b>${esc(t.name || "")}</b><span>${esc(t.role || "")}</span></div></article>`).join("");
   $("socials").innerHTML = [
     ["Instagram", d.instagram],
     ["Behance", d.behance],
