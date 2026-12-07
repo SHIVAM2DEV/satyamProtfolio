@@ -45,6 +45,10 @@ create table if not exists public.portfolio_projects (
   created_at timestamptz not null default now()
 );
 
+-- Run this migration too if the table was created before multi-image projects.
+alter table public.portfolio_projects add column if not exists image_urls jsonb not null default '[]'::jsonb;
+update public.portfolio_projects set image_urls = jsonb_build_array(image_url) where image_urls = '[]'::jsonb and image_url is not null;
+
 alter table public.portfolio_content enable row level security;
 alter table public.portfolio_admins enable row level security;
 alter table public.portfolio_projects enable row level security;
